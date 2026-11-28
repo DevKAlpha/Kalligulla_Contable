@@ -2,6 +2,10 @@
 
 Kaligula es una consola financiera personal. Sirve para registrar ingresos, gastos, inversiones y préstamos, organizarlos con categorías propias y seguir varias metas de ahorro. También muestra el tipo de cambio del dólar, el euro y el won en pesos colombianos, en tiempo real. Su interfaz imita una consola de bolsillo propia, la **K-1**, y se usa como web instalable (PWA) o como programa de escritorio (Electron).
 
+## Descargar
+
+El instalador para Windows está en [Releases](https://github.com/DevKAlpha/Kalligulla_Contable/releases/latest): descarga `Kaligula-0.1A-Setup.exe` y ábrelo.
+
 ## Stack
 
 | Capa | Tecnología |
@@ -234,6 +238,16 @@ npm run desktop:win     # genera release/Kaligula-0.1A-Setup.exe
 - **Mismas funciones que la web:** el escritorio ejecuta el mismo servidor de Next.js en `127.0.0.1:47821`, sin exponerlo a la red.
 - **Datos de una versión portátil anterior:** usaban otra base (PGlite) en `%APPDATA%\@kaligula\desktop`. Para pasarlos, exporta un respaldo en la versión anterior y restáuralo en la nueva desde *Respaldo*.
 - **Firma de código:** el instalador no está firmado, así que Windows SmartScreen puede advertir al abrirlo («Más información» → «Ejecutar de todas formas»).
+
+### Publicar una versión
+
+GitHub Actions compila el instalador en Windows y lo publica en una Release (`.github/workflows/desktop.yml`):
+
+1. Escribe las notas en `.github/release-notes/<tag>.md`, por ejemplo `v0.1B.md`.
+2. Sube la versión a `main` y crea el tag: `git tag -a v0.1B -m "Kaligula 0.1B"` y `git push origin v0.1B`.
+3. El workflow crea la Release «Kaligula 0.1B» como la más reciente, con el instalador y su SHA-256.
+
+Desde la pestaña *Actions*, «Run workflow» solo compila el instalador y lo deja como artefacto durante 14 días.
 
 ## Seguridad (todavía sin inicio de sesión)
 

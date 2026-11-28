@@ -1,0 +1,71 @@
+# Windows installer of the desktop app (Kaligula-<version>-Setup.exe).
+#
+# - A tag v* (git tag -a v0.1B -m "Kaligula 0.1B" && git push origin v0.1B) builds the installer
+#   and publishes it in a GitHub Release, where people download Kaligula.
+#   The release notes come from .github/release-notes/<tag>.md, plus the installer's SHA-256.
+# - "Run workflow" (workflow_dispatch) only builds it, as a run artifact kept 14 days.
+name: Desktop installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The write token stays out of .git/config, so install scripts cannot use it.
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          # Same major as Electron 45's embedded Node, which runs the packaged server.
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          # electron-builder downloads its own Electron; the npm binary is only for 'npm run desktop:dev'.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      # Next.js standalone build, then the NSIS installer in release/.
+      - run: npm run desktop:win
+        env:
+          # No code-signing certificate yet: the installer is unsigned.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaligula-windows
+          retention-days: 14
+          if-no-files-found: error
+          path: release/*-Setup.exe
+
+      - if: startsWith(github.ref, 'refs/tags/v')
+        name: Publish the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=".github/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then cp "$notes" notes.md; else echo "Kaligula ${GITHUB_REF_NAME#v}" > notes.md; fi
+          {
+            echo
+            echo '## Verificación'
+            echo
+            echo 'SHA-256 del instalador:'
+            echo
+            echo '```'
+            (cd release && sha256sum *-Setup.exe)
+            echo '```'
+          } >> notes.md
+          gh release create "$GITHUB_REF_NAME" release/*-Setup.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Kaligula ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md \
+            --latest \
+            --verify-tag
