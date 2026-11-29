@@ -365,14 +365,3 @@ Todas las respuestas son JSON validadas con `@kaligula/contracts`. Los errores s
 | DELETE | `/api/portfolio/imports/:id` | Quitar un reporte importado y sus posiciones |
 | GET | `/api/news` | Noticias relevantes (máx. 150, más recientes primero), con divisas, temas y estado de cada fuente |
 | GET | `/api/news/stream` | Las mismas noticias en vivo, por Server-Sent Events (evento `snapshot` cuando cambian) |
-
-## Próximas fases
-
-1. Cuentas de usuario e inicio de sesión, y sincronización entre dispositivos.
-2. Detección de gastos hormiga y gastos recurrentes.
-3. Presupuestos por categoría.
-4. Movimientos en varias monedas, usando la TRM de la fecha de cada uno.
-5. Importación de extractos bancarios.
-6. Más brókeres para el portafolio de solo consulta.
-7. Consejos (insights) basados en reglas.
-8. Noticias del portafolio (por activo) y calendario macro: decisiones de tasas, IPC y empleo.
